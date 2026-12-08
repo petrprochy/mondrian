@@ -2186,6 +2186,13 @@ public class RolapResult extends ResultBase {
     }
 
     @Override
+    public boolean containsAggregateFunction() {
+      // The compiled slicer aggregates its tuples, but the DummyExp hides
+      // that aggregation from scoped solve order.
+      return true;
+    }
+
+    @Override
     public Calc getCompiledExpression( RolapEvaluatorRoot root ) {
       return calc;
     }

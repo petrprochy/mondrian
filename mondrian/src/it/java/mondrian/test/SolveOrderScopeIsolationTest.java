@@ -117,6 +117,35 @@ public class SolveOrderScopeIsolationTest extends FoodMartTestCase {
         assertEquals(SCOPED, getSolveOrderMode());
     }
 
+    public void testYtdWithCompoundSlicerScoped() {
+        setSolveOrderMode(SCOPED);
+        assertQueryReturns(
+      "with\n"
+            + "member [Measures].[Store Sales YTD] as Aggregate(Ytd(), [Measures].[Store Sales])\n"
+            + "member [Measures].[Sales Count YTD] as Aggregate(Ytd(), [Measures].[Sales Count])\n"
+            + "member [Measures].[Customer Count YTD] as Aggregate(Ytd(), [Measures].[Customer Count])\n"
+            + "select non empty {" +
+            "    [Measures].[Store Sales YTD],\n"
+            + "  [Measures].[Sales Count YTD]," +
+            "    [Measures].[Customer Count YTD]" +
+            "} on columns,\n"
+            + "non empty {[Time].[1997].[Q1].[2]} on rows\n"
+            + "from [Sales]\n" +
+            "where {[Store].[USA].[CA], [Store].[USA].[OR]}",
+            "Axis #0:\n"
+            + "{[Store].[USA].[CA]}\n"
+            + "{[Store].[USA].[OR]}\n"
+            + "Axis #1:\n"
+            + "{[Measures].[Store Sales YTD]}\n"
+            + "{[Measures].[Sales Count YTD]}\n"
+            + "{[Measures].[Customer Count YTD]}\n"
+            + "Axis #2:\n"
+            + "{[Time].[1997].[Q1].[2]}\n"
+            + "Row #0: 48,369.98\n"
+            + "Row #0: 7,401\n"
+            + "Row #0: 1,383\n");
+    }
+
     public void testOverrideCubeMemberDoesNotHappenAbsolute() {
         final String mdx =
             "with\n"
